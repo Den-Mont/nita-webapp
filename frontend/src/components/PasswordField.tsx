@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { PasswordVisibilityButton } from './PasswordVisibilityButton'
 
 interface PasswordFieldProps {
   value: string
   onChange: (value: string) => void
+  onGenerate?: (value: string) => void
+  helperPlacement?: 'inline' | 'below' | 'compact'
   disabled?: boolean
   placeholder?: string
   id?: string
@@ -25,6 +28,8 @@ function generatePassword(length = 16): string {
 export function PasswordField({
   value,
   onChange,
+  onGenerate,
+  helperPlacement = 'inline',
   disabled,
   placeholder,
   id,
@@ -44,44 +49,49 @@ export function PasswordField({
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <input
-        id={id}
-        type={show ? 'text' : 'password'}
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        disabled={disabled}
-        placeholder={placeholder ?? 'Password'}
-        autoComplete="new-password"
-        className="flex-1 bg-gray-800 border border-gray-700 rounded px-2 py-1.5 text-gray-200 font-mono text-sm disabled:opacity-40 focus:outline-none focus:border-indigo-500"
-      />
-      <button
-        type="button"
-        onClick={() => setShow(s => !s)}
-        disabled={disabled}
-        className="px-2 py-1.5 text-xs bg-gray-700 hover:bg-gray-600 rounded transition-colors disabled:opacity-50"
-        title={show ? 'Hide password' : 'Show password'}
-      >
-        {show ? 'Hide' : 'Show'}
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange(generatePassword())}
-        disabled={disabled}
-        className="px-2 py-1.5 text-xs bg-gray-700 hover:bg-gray-600 rounded transition-colors disabled:opacity-50"
-        title="Generate a strong password"
-      >
-        Generate
-      </button>
-      <button
-        type="button"
-        onClick={handleCopy}
-        disabled={disabled || !value}
-        className="px-2 py-1.5 text-xs bg-gray-700 hover:bg-gray-600 rounded transition-colors disabled:opacity-50"
-        title="Copy password to clipboard"
-      >
-        {copied ? 'Copied' : 'Copy'}
-      </button>
+    <div className={helperPlacement === 'compact' ? 'password-compact-row' : helperPlacement === 'below' ? 'password-input-row' : 'password-inline-row'}>
+      <div className="password-input-shell">
+        <input
+          id={id}
+          type={show ? 'text' : 'password'}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          disabled={disabled}
+          placeholder={placeholder ?? 'Password'}
+          autoComplete="new-password"
+          className="flex-1 min-w-0 w-full bg-gray-800 border border-gray-700 rounded px-2 py-1.5 text-gray-200 font-mono text-sm disabled:opacity-40 focus:outline-none focus:border-indigo-500"
+        />
+        <PasswordVisibilityButton
+          shown={show}
+          onClick={() => setShow(s => !s)}
+          disabled={disabled}
+          inputId={id}
+        />
+      </div>
+      <div className={helperPlacement === 'compact' ? 'password-compact-helpers' : helperPlacement === 'below' ? 'col-span-full flex items-center gap-2' : 'password-inline-helpers'}>
+        <button
+          type="button"
+          onClick={() => {
+            const generated = generatePassword()
+            onChange(generated)
+            onGenerate?.(generated)
+          }}
+          disabled={disabled}
+          className="px-2 py-1.5 text-xs bg-gray-700 hover:bg-gray-600 rounded transition-colors disabled:opacity-50"
+          title="Generate a strong password"
+        >
+          Generate
+        </button>
+        <button
+          type="button"
+          onClick={handleCopy}
+          disabled={disabled || !value}
+          className="px-2 py-1.5 text-xs bg-gray-700 hover:bg-gray-600 rounded transition-colors disabled:opacity-50"
+          title="Copy password to clipboard"
+        >
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </div>
     </div>
   )
 }

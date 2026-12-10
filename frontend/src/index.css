@@ -1,5 +1,64 @@
 @import "tailwindcss";
 
+.password-input-shell {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.password-input-shell > input {
+  padding-right: 2.5rem;
+}
+
+.password-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-right: 3.75rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.password-inline-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  /* Reserve Copied's extra 0.67rem in the old trailing space, not the input. */
+  padding-right: calc(3.5rem - 0.67rem);
+}
+
+/* Reserve Generate + Copied space in both rows so input edges stay aligned. */
+.password-compact-row {
+  --password-helper-width: 8.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--password-helper-width);
+  align-items: center;
+  gap: 0.5rem;
+  /* Keep input widths while restoring the original input-to-helper gap. */
+  padding-right: 3.5rem;
+}
+
+.password-compact-helpers,
+.password-inline-helpers {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 480px) {
+  .password-compact-row {
+    /* Cap the pair at its desktop size even when helpers wrap below. */
+    max-width: calc(32rem - 2px - 2.5rem - var(--password-helper-width) - 0.5rem);
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 3.5rem;
+  }
+
+  .password-compact-helpers {
+    grid-column: 1 / -1;
+    width: var(--password-helper-width);
+  }
+}
+
 /* Class-based dark mode for Tailwind v4 */
 @custom-variant dark {
   &:where(.dark, .dark *) {

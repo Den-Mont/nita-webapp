@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { apiFetch } from '../api/client'
 import { PasswordField } from './PasswordField'
+import { PasswordVisibilityButton } from './PasswordVisibilityButton'
 
 export interface CreatedUser {
   id: number
@@ -40,6 +41,8 @@ export function CreateUserDialog({ onCancel, onCreated }: CreateUserDialogProps)
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<CreatedUser['role']>('user')
   const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [showConfirmation, setShowConfirmation] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -50,6 +53,14 @@ export function CreateUserDialog({ onCancel, onCreated }: CreateUserDialogProps)
     }
     if (!password) {
       setError('Password is required.')
+      return
+    }
+    if (!confirmation) {
+      setError('Please confirm the password.')
+      return
+    }
+    if (password !== confirmation) {
+      setError('Passwords must match.')
       return
     }
     setBusy(true)
@@ -79,7 +90,7 @@ export function CreateUserDialog({ onCancel, onCreated }: CreateUserDialogProps)
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="bg-gray-900 border border-gray-700 rounded-lg w-full max-w-lg flex flex-col">
+      <div className="bg-gray-900 border border-gray-700 rounded-lg w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto flex flex-col">
         <div className="px-5 py-4 border-b border-gray-700">
           <h3 className="text-base font-semibold">Create user</h3>
           <p className="mt-1 text-sm text-gray-400">
@@ -128,11 +139,34 @@ export function CreateUserDialog({ onCancel, onCreated }: CreateUserDialogProps)
           </div>
           <div>
             <label className="block text-gray-400 mb-1" htmlFor="cu-password">Password</label>
-            <PasswordField id="cu-password" value={password} onChange={setPassword} disabled={busy} />
+            <PasswordField id="cu-password" value={password} onChange={setPassword} onGenerate={setConfirmation} helperPlacement="compact" disabled={busy} />
+          </div>
+          <div>
+            <label className="block text-gray-400 mb-1" htmlFor="cu-confirm-password">Confirm password</label>
+            <div className="password-compact-row">
+              <div className="password-input-shell">
+                <input
+                  id="cu-confirm-password"
+                  type={showConfirmation ? 'text' : 'password'}
+                  value={confirmation}
+                  onChange={e => setConfirmation(e.target.value)}
+                  disabled={busy}
+                  autoComplete="new-password"
+                  className="w-full min-w-0 bg-gray-800 border border-gray-700 rounded px-2 py-1.5 text-gray-200 font-mono disabled:opacity-40 focus:outline-none focus:border-indigo-500"
+                />
+                <PasswordVisibilityButton
+                  shown={showConfirmation}
+                  onClick={() => setShowConfirmation(show => !show)}
+                  disabled={busy}
+                  inputId="cu-confirm-password"
+                  fieldName="confirm password"
+                />
+              </div>
+            </div>
           </div>
 
           {error && (
-            <div className="px-3 py-2 bg-red-900/40 border border-red-700 rounded text-red-300 whitespace-pre-line">
+            <div role="alert" className="px-3 py-2 bg-red-900/40 border border-red-700 rounded text-red-300 whitespace-pre-line">
               {error}
             </div>
           )}
