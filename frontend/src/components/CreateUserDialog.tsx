@@ -90,7 +90,7 @@ export function CreateUserDialog({ onCancel, onCreated }: CreateUserDialogProps)
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="bg-gray-900 border border-gray-700 rounded-lg w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto flex flex-col">
+      <div className="bg-gray-900 border border-gray-700 rounded-lg w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <div className="px-5 py-4 border-b border-gray-700">
           <h3 className="text-base font-semibold">Create user</h3>
           <p className="mt-1 text-sm text-gray-400">
